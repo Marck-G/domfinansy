@@ -4,6 +4,8 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::entities::Entity;
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct User {
     pub id: Uuid,
@@ -15,6 +17,20 @@ pub struct User {
     pub created_at: NaiveDateTime,
     pub update_at: NaiveDateTime,
     pub deleted: bool,
+}
+
+impl Entity for User {
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.deleted)
+    }
+
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.update_at)
+    }
+
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.deleted)
+    }
 }
 
 impl PartialEq for User {

@@ -1,8 +1,10 @@
 use std::fmt::Display;
 
-use chrono::NaiveDateTime;
+use chrono::{NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+
+use crate::entities::Entity;
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Income {
@@ -25,6 +27,20 @@ impl PartialEq for Income {
             && self.income_date == other.income_date
             && self.periodical == other.periodical
             && self.deleted == other.deleted
+    }
+}
+
+impl Entity for Income {
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.update_at)
+    }
+
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.deleted)
+    }
+
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.deleted)
     }
 }
 

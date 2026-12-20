@@ -4,6 +4,8 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::entities::Entity;
+
 #[derive(Debug, Eq, Serialize, Deserialize, Clone)]
 pub struct Priority {
     pub id: Uuid,
@@ -14,6 +16,20 @@ pub struct Priority {
     pub updated_at: NaiveDateTime,
     pub created_by: Uuid,
     pub delete: bool,
+}
+
+impl Entity for Priority {
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.delete)
+    }
+
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.updated_at)
+    }
+
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.delete)
+    }
 }
 
 impl PartialEq for Priority {

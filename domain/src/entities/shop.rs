@@ -4,6 +4,8 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::entities::Entity;
+
 pub type Geolocation = (f32, f32);
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -24,6 +26,20 @@ impl PartialEq for Shop {
         self.name.to_lowercase() == other.name.to_lowercase()
             && self.is_online == other.is_online
             && self.deleted == other.deleted
+    }
+}
+
+impl Entity for Shop {
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.deleted)
+    }
+
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.deleted)
+    }
+
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.updated_at)
     }
 }
 

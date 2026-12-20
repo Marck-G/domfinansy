@@ -4,6 +4,8 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::entities::Entity;
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Subcategory {
     pub id: Uuid,
@@ -15,6 +17,20 @@ pub struct Subcategory {
     pub created_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
     pub deleted: bool,
+}
+
+impl Entity for Subcategory {
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.updated_at)
+    }
+
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.deleted)
+    }
+
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.deleted)
+    }
 }
 
 impl PartialEq for Subcategory {

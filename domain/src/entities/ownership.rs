@@ -4,14 +4,30 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::entities::Entity;
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Ownership {
     pub user: Uuid,
     pub home: Uuid,
     pub ingress_date: NaiveDateTime,
     pub created_at: NaiveDateTime,
-    pub modified_at: NaiveDateTime,
+    pub updated_at: NaiveDateTime,
     pub deleted: bool,
+}
+
+impl Entity for Ownership {
+    fn updated_at_mut(&mut self) -> Option<&mut NaiveDateTime> {
+        Some(&mut self.updated_at)
+    }
+
+    fn deleted(&self) -> Option<&bool> {
+        Some(&self.deleted)
+    }
+
+    fn deleted_mut(&mut self) -> Option<&mut bool> {
+        Some(&mut self.deleted)
+    }
 }
 
 impl PartialEq for Ownership {
