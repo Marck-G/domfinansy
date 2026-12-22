@@ -1,3 +1,16 @@
-fn main() {
-    println!("Hello, world!");
+mod database;
+
+#[cfg(feature = "dev")]
+fn load_env() {
+    dotenvy::dotenv().ok();
+}
+
+#[cfg(not(feature = "dev"))]
+fn load_env() {
+    dotenvy::dotenv().ok();
+}
+
+#[tokio::main]
+async fn main() {
+    load_env();
 }
