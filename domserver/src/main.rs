@@ -1,4 +1,5 @@
 mod database;
+mod server;
 
 #[cfg(feature = "dev")]
 fn load_env() {
