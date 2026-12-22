@@ -5,10 +5,11 @@ edition = "2024"
 
 [dependencies]
 axum = { version = "0.8.9", features = ["http2"] }
+chrono = { version = "0.4.46", features = ["serde"] }
 domain = { version = "0.1.0", path = "../domain" }
 dotenvy = {version = "0.15.7", optional = false}
 serde = { version = "1.0.230", features = ["derive"] }
-sqlx = { version = "0.9.1", features = ["postgres", "runtime-tokio", "tls-native-tls"] }
+sqlx = { version = "0.9.1", features = ["chrono", "postgres", "runtime-tokio", "tls-native-tls"] }
 tokio = { version = "1.55.0", features = ["full", "tracing"] }
 tracing = "0.1.45"
 utoipa = { version = "6.0.0", features = ["axum_extras", "chrono", "uuid"] }
