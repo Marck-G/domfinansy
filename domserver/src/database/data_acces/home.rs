@@ -1,8 +1,8 @@
 use std::str::FromStr;
 
-use chrono::NaiveDateTime;
+use chrono::{NaiveDateTime, Utc};
 use domain::entities::{Home, HomeBuilder};
-use sqlx::{PgPool, Row, postgres::PgRow, query};
+use sqlx::{PgPool, Row, query};
 use uuid::Uuid;
 
 use crate::database::data_acces::Repository;
@@ -13,7 +13,31 @@ pub struct HomeRepository {
     table: String,
 }
 
+impl HomeRepository {
+    pub fn new(pg_pool: &PgPool) -> Self {
+        Self {
+            pool: pg_pool.clone(),
+            table: TABLE_NAME.to_string(),
+        }
+    }
+}
+
 impl Repository<Home> for HomeRepository {
+    async fn update(&mut self, obj: Home) -> Home {
+        let sql = "UPDATE $1 set name=$2,updated_at=$3 WHERE id = $4";
+        let now: NaiveDateTime = Utc::now().naive_utc();
+        query(sql)
+            .bind(&self.table)
+            .bind(&obj.name)
+            .bind(&now)
+            .bind(obj.id.to_string())
+            .execute(&self.pool)
+            .await
+            .expect("Sin conexion");
+        let mut out = obj.clone();
+        out.updated_at = now;
+        out
+    }
     fn build_entity(&self, row: sqlx::postgres::PgRow) -> Home {
         let mut builder = HomeBuilder::default();
         if let Ok(id) = row.try_get::<String, _>("id") {
@@ -48,10 +72,10 @@ impl Repository<Home> for HomeRepository {
         self.build_entity(row)
     }
     async fn list(&mut self, _page: usize, _limit: usize) -> Vec<Home> {
-        let sql = "SELECT * FROM $1 WHERE NOT deleted LIMIT $2 OFFSET $3";
+        let sql = "SELECT * FROM df_home WHERE NOT deleted LIMIT $1 OFFSET $2";
         let offset = if _page <= 1 { 0 } else { (_page - 1) * _limit };
         let rows = query(sql)
-            .bind(self.table.clone())
+            //           .bind(self.table.clone())
             .bind(_limit as f32)
             .bind(offset as f32)
             .fetch_all(&self.pool)
@@ -63,15 +87,24 @@ impl Repository<Home> for HomeRepository {
         }
         out
     }
-    async fn count(&mut self) -> i32 {
-        let sql = "SELECT count(*) as count FROM $1 WHERE NOT deleted";
+    async fn count(&mut self) -> i64 {
+        let sql = "SELECT count(*) as total  FROM df_home WHERE NOT deleted";
         let row = query(sql)
-            .bind(self.table.clone())
+            //            .bind(self.table.clone())
             .fetch_one(&self.pool)
             .await
             .expect("No podemos conectarnos");
-        let count = row.try_get::<i32, _>("count").unwrap_or(0);
-        count
+        let count = row.try_get::<i64, _>("total");
+        match count {
+            Ok(out) => {
+                println!("Count {out}");
+                out
+            }
+            Err(data) => {
+                println!("Error: {:?}", data);
+                -1
+            }
+        }
     }
     async fn delete(&mut self, _id: Uuid) {
         let sql = "UPDATE $1 SET deleted = TRUE WHERE id = $2";
@@ -94,14 +127,14 @@ impl Repository<Home> for HomeRepository {
             Err(_) => return Ok(false),
         }
     }
-    async fn deleted_count(&mut self) -> i32 {
+    async fn deleted_count(&mut self) -> i64 {
         let sql = "SELECT count(*) as count FROM $1 WHERE deleted";
         let row = query(sql)
             .bind(self.table.clone())
             .fetch_one(&self.pool)
             .await
             .expect("Sin conexion");
-        let count = row.try_get::<i32, _>("count").unwrap_or(0);
+        let count = row.try_get::<i64, _>("count").unwrap_or(0);
         count
     }
 }

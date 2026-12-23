@@ -2,6 +2,7 @@ use std::fmt::Display;
 
 use chrono::{NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::entities::Entity;
@@ -49,15 +50,24 @@ use crate::entities::Entity;
 /// assert_eq!(home.name, "Mi Hogar");
 /// assert!(!home.deleted);
 /// ```
-#[derive(Deserialize, Serialize, Clone, Builder)]
+#[derive(Deserialize, Serialize, Clone, Builder, ToSchema)]
 #[builder(setter(into, strip_option), default)]
 pub struct Home {
+    #[schema(example = "550e8400-e29b-41d4-a716-446655440000")]
     pub id: Uuid,
+
+    #[schema(example = "My Home")]
     pub name: String,
+
     #[builder(default = "chrono::Utc::now().naive_utc()")]
+    #[schema(example = "2026-12-22T22:30:00")]
     pub created_at: NaiveDateTime,
+
     #[builder(default = "chrono::Utc::now().naive_utc()")]
+    #[schema(example = "2026-12-22T22:30:00")]
     pub updated_at: NaiveDateTime,
+
+    #[schema(example = false)]
     pub deleted: bool,
 }
 
@@ -189,4 +199,3 @@ mod tests {
         assert_eq!(_entity.name, "Export");
     }
 }
-

@@ -11,7 +11,6 @@ pub async fn connect() -> Result<&'static PgPool, sqlx::Error> {
 
     let pool = PgPoolOptions::new()
         .max_connections(10)
-        .acquire_timeout(Duration::from_secs(10))
         .min_connections(3)
         .connect(&database_url)
         .await?;

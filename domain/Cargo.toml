@@ -7,4 +7,5 @@ edition = "2024"
 chrono = { version = "0.4.46", features = ["serde"] }
 derive_builder = "0.20.2"
 serde = { version = "1.0.230", features = ["derive"] }
+utoipa = { version = "6.0.0", features = ["chrono", "axum_extras", "yaml", "uuid"] }
 uuid = { version = "1.29.3", features = ["serde", "v7"] }

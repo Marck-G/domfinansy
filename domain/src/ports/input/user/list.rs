@@ -16,16 +16,16 @@ impl Default for UserListForHomeRequest {
     }
 }
 
-pub struct Admin_UserListRequest {
+pub struct AdminUserListRequest {
     pub admin_key: String,
     pub admin: Uuid,
     pub page: Option<i64>,
     pub limit: Option<i64>,
 }
 
-impl Default for Admin_UserListRequest {
+impl Default for AdminUserListRequest {
     fn default() -> Self {
-        Admin_UserListRequest {
+        AdminUserListRequest {
             admin_key: String::new(),
             admin: Uuid::nil(),
             page: Some(1),
